@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using CarWebSite.Domain.Enums;
 using CarWebSite.Domain.Models.CarImage;
 
@@ -27,6 +28,7 @@ namespace CarWebSite.Domain.Models.Announcement
         public int? Horsepower { get; set; }
         public string? VIN { get; set; }
         public int BrandId { get; set; }
+        [MinLength(1, ErrorMessage = "At least one image is required.")]
         public List<CarImageCreateDto> Images { get; set; } = new List<CarImageCreateDto>();
     }
 }
