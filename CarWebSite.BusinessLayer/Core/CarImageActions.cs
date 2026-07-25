@@ -118,6 +118,18 @@ namespace CarWebSite.BusinessLayer.Core
 
                 }
 
+                //Image check
+                var remaining = db.CarImages.Count(ci => ci.CarId == entity.CarId);
+                if (remaining <= 1)
+                {
+                    return new ActionResponse
+                    {
+                        IsSuccess = false,
+                        Message = "Cannot delete last image."
+
+                    };
+                }
+
                 db.CarImages.Remove(entity);
                 db.SaveChanges();
             }
