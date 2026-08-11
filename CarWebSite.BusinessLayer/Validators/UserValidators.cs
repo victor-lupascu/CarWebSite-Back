@@ -18,7 +18,7 @@ namespace CarWebSite.BusinessLayer.Validators
     public static bool IsValidPhoneNumber(string? phone)
         {
             if(string.IsNullOrWhiteSpace(phone)) return true;
-            return PhoneRegex.IsMatch(phone);
+            return PhoneRegex.IsMatch(phone.Trim());
         }
 
         public static bool IsValidCity(string? city)
