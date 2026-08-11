@@ -44,13 +44,15 @@ namespace CarWebSite.Api.Controller
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var response = _announcementAction.CreateAnnouncementAction(data, userId);
 
-            if(response == null)
+            if( !response.IsSuccess || response.Announcement == null)
             {
-                return BadRequest(new { message = "Invalid announcement data." });
+                return BadRequest(response);
             }
 
-            return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+            return CreatedAtAction(nameof(GetById), new { id = response.Announcement.Id }, response.Announcement);
         }
+
+
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] AnnouncementUpdateDto data)

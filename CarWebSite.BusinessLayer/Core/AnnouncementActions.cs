@@ -58,17 +58,41 @@ namespace CarWebSite.BusinessLayer.Core
             return MapToDto(entity);
         }
 
-        protected AnnouncementResponseDto? CreateAnnouncementActionExecution(AnnouncementCreateDto data, int userId)
+        protected AnnouncementCreateResponse CreateAnnouncementActionExecution(AnnouncementCreateDto data, int userId)
         {
             if (string.IsNullOrWhiteSpace(data.Title))
             {
-                return null;
+                return new AnnouncementCreateResponse
+                {
+                    IsSuccess = false,
+                    Message = "Title is required."
+                };
             }
 
             int newAnnouncementId;
 
             using (var db = new AppDbContext())
             {
+                var owner = db.Users.FirstOrDefault(u =>  u.Id == userId);
+
+                if (owner == null)
+                {
+                    return new AnnouncementCreateResponse
+                    {
+                        IsSuccess = false,
+                        Message = "Account is no longer available."
+                    };
+                }
+
+                if(string.IsNullOrWhiteSpace(owner.PhoneNumber) || string.IsNullOrWhiteSpace(owner.City))
+                {
+                    return new AnnouncementCreateResponse
+                    {
+                        IsSuccess = false,
+                        Message = "Complete your profile (phone and city) before publishing."
+                    };
+                }
+
                 var car = new Car
                 {
                     Model = data.Model,
@@ -116,8 +140,11 @@ namespace CarWebSite.BusinessLayer.Core
                 newAnnouncementId = announcement.Id;
             }
 
-            return GetAnnouncementByIdActionExecution(newAnnouncementId);
-
+            return new AnnouncementCreateResponse
+            {
+                IsSuccess = true,
+                Announcement = GetAnnouncementByIdActionExecution(newAnnouncementId)
+            };
         }
 
         protected ActionResponse UpdateAnnouncementActionExecution(int id, AnnouncementUpdateDto data, int userId, bool isAsmin)
