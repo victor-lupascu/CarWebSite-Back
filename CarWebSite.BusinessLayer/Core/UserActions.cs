@@ -60,11 +60,11 @@ namespace CarWebSite.BusinessLayer.Core
                     // Build the new user
                     var newUser = new UserData
                     {
-                        FullName = dto.FullName,
+                        FullName = dto.FullName.Trim(),
                         Email = dto.Email,
                         Password = hashedPassword,
-                        PhoneNumber = dto.PhoneNumber,
-                        City = dto.City,
+                        PhoneNumber = NormalizeOptional(dto.PhoneNumber),
+                        City = NormalizeOptional(dto.City),
                         Role = UserRole.User,
                         RegisteredOn = DateTime.UtcNow,
                         FailedLoginAttempts = 0,
@@ -284,10 +284,10 @@ namespace CarWebSite.BusinessLayer.Core
                     user.FullName = dto.FullName.Trim();
 
                 if (dto.PhoneNumber != null)
-                    user.PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
+                    user.PhoneNumber = NormalizeOptional(dto.PhoneNumber);
 
                 if (dto.City != null)
-                    user.City = string.IsNullOrWhiteSpace(dto.City) ? null : dto.City.Trim();
+                    user.City = NormalizeOptional(dto.City);
 
                 db.SaveChanges();
 
@@ -335,6 +335,14 @@ namespace CarWebSite.BusinessLayer.Core
             }
         }
 
+        // Canonical form for optional profile fields.
+        // Blank input means "missing" and is stored as null; present input is stored trimmed.
+        // Both write paths (register and profile update) go through here so that
+        // "missing" has one representation in the database.
+        private static string? NormalizeOptional(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        }
 
         // Server-side complexity check
         private static bool IsPasswordComplex(string password)
